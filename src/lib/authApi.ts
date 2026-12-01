@@ -49,7 +49,10 @@ export async function login(email: string, password: string) {
 }
 
 export async function logout() {
-  await supabase.auth.signOut();
+  // Offline (or with an already-expired token) the server call can fail: still clear the
+  // session on this device so the user is really signed out.
+  const { error } = await supabase.auth.signOut().catch((e) => ({ error: e }));
+  if (error) await supabase.auth.signOut({ scope: "local" });
 }
 
 interface CreateUserInput {

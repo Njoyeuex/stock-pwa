@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Eye, EyeOff, Lock } from "lucide-react";
 import { login, AuthApiError } from "../lib/authApi";
+import { clearIdleLogoutReason, markActivity, wasLoggedOutForIdle } from "../lib/idleLogout";
 import { Logo } from "../components/Logo";
 
 const schema = z.object({
@@ -28,6 +29,11 @@ export function LoginPage() {
   const [lockedUntil, setLockedUntil] = useState<Date | null>(null);
   const [remainingMs, setRemainingMs] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
+  const [idleNotice] = useState(wasLoggedOutForIdle);
+
+  useEffect(() => {
+    clearIdleLogoutReason();
+  }, []);
 
   const {
     register,
@@ -58,6 +64,8 @@ export function LoginPage() {
     setErrorMessage(null);
     setSubmitting(true);
     try {
+      // Start the 20 min inactivity window now, before the new session is picked up.
+      markActivity();
       await login(values.email, values.password);
       navigate("/", { replace: true });
     } catch (err) {
@@ -83,6 +91,12 @@ export function LoginPage() {
             <p className="text-sm text-gray-500">Connexion</p>
           </div>
         </div>
+
+        {idleNotice && (
+          <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            Vous avez été déconnecté après 20 minutes d'inactivité. Reconnectez-vous pour continuer.
+          </p>
+        )}
 
         <fieldset disabled={isLocked || submitting} className="space-y-4">
           <div className="space-y-1">

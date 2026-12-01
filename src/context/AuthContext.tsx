@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabaseClient";
+import { useIdleLogout } from "../lib/idleLogout";
 import type { Enums } from "../types/database.types";
 
 export type AppRole = Enums<"app_role">;
@@ -87,6 +88,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return () => sub.subscription.unsubscribe();
   }, []);
+
+  useIdleLogout(session !== null);
 
   // Permissions changed by the owner must reach users who are already signed in:
   // re-read the membership when the app comes back to the foreground and every minute.
