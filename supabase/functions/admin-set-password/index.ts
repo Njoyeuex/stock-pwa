@@ -69,10 +69,10 @@ Deno.serve(async (req: Request) => {
       .eq("is_active", true)
       .maybeSingle();
 
-    // Only the owner, or a gérant the owner granted perm_users, may change login details:
+    // Only the owner or a gérant may change login details:
     // unlike create/delete, this lets the caller sign in as that account.
     const isOwner = callerMembership?.role === "proprietaire";
-    const isManager = callerMembership?.role === "gerant" && callerMembership?.perm_users === true;
+    const isManager = callerMembership?.role === "gerant";
     if (!isOwner && !isManager) {
       return jsonResponse({ error: "FORBIDDEN" }, 403);
     }

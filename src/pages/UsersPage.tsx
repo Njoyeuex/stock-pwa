@@ -50,11 +50,14 @@ type FormValues = z.infer<typeof schema>;
 export function UsersPage() {
   const { currentOrgId, currentStoreId, currentRole, currentPerms, storeName, session } = useAuth();
   const isOwner = currentRole === "proprietaire";
-  const canManageUsers = isOwner || currentPerms?.perm_users === true;
+  // The gérant has the owner's rights here (roles, permissions, blocking, credentials);
+  // only the owner's own account stays out of a gérant's reach.
+  const isAdmin = isOwner || currentRole === "gerant";
+  const canManageUsers = isAdmin || currentPerms?.perm_users === true;
   const canViewUsers = canManageUsers || currentPerms?.perm_view_users === true;
   // Changing an account's email or password lets the caller sign in as it, so it is narrower
-  // than perm_users alone: the owner, or a gérant the owner granted perm_users.
-  const canManageCredentials = isOwner || (currentRole === "gerant" && currentPerms?.perm_users === true);
+  // than perm_users alone: the owner or a gérant.
+  const canManageCredentials = isAdmin;
 
   const [members, setMembers] = useState<MemberRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -183,7 +186,7 @@ export function UsersPage() {
       return;
     }
     if (!data || data.length === 0) {
-      setActionError("Modification refusée : seul le propriétaire peut changer le rôle d'un utilisateur.");
+      setActionError("Modification refusée : seuls le propriétaire et le gérant peuvent changer le rôle d'un utilisateur.");
       await loadMembers();
       return;
     }
@@ -200,7 +203,7 @@ export function UsersPage() {
       return;
     }
     if (!data || data.length === 0) {
-      setActionError("Modification refusée : seul le propriétaire peut changer les droits d'un utilisateur.");
+      setActionError("Modification refusée : seuls le propriétaire et le gérant peuvent changer les droits d'un utilisateur.");
       await loadMembers();
       return;
     }
@@ -306,11 +309,11 @@ export function UsersPage() {
           Comptes rattachés à {storeName ?? "votre magasin"}. Chaque compte que vous créez ici est
           automatiquement limité à ce magasin, avec les droits du rôle choisi.
           {isOwner
-            ? " Vous seul pouvez attribuer un rôle, des permissions ou bloquer un compte. Vous pouvez aussi supprimer un compte et modifier les identifiants (email, mot de passe) de chacun, les vôtres compris."
-            : canManageCredentials
-              ? " Vous pouvez créer et supprimer des comptes et modifier leurs identifiants (email, mot de passe), sauf ceux du propriétaire ; seul le propriétaire gère les rôles, permissions et blocages."
+            ? " Vous pouvez attribuer un rôle, des permissions ou bloquer un compte, supprimer un compte et modifier les identifiants (email, mot de passe) de chacun, les vôtres compris. Le gérant a les mêmes droits, sauf sur votre compte."
+            : isAdmin
+              ? " Vous pouvez attribuer un rôle et des permissions, bloquer, créer et supprimer des comptes et modifier leurs identifiants (email, mot de passe), sauf pour le compte du propriétaire."
               : canManageUsers
-                ? " Vous pouvez créer et supprimer des comptes ; seul le propriétaire gère les rôles, permissions et blocages."
+                ? " Vous pouvez créer et supprimer des comptes ; seuls le propriétaire et le gérant gèrent les rôles, permissions et blocages."
                 : " Vous pouvez uniquement consulter la liste des comptes."}
         </p>
       </div>
@@ -369,7 +372,7 @@ export function UsersPage() {
             </select>
           </div>
 
-          {isOwner && (
+          {isAdmin && (
             <div className="space-y-2 rounded-md border border-gray-200 p-3">
               <p className="text-sm text-gray-600">Permissions supplémentaires (pouvoir)</p>
               {PERMISSION_FIELDS.map((f) => (
@@ -426,7 +429,7 @@ export function UsersPage() {
                       {m.email && <div className="text-xs text-gray-500">{m.email}</div>}
                     </td>
                     <td className="py-2">
-                      {isOwner && isManageable ? (
+                      {isAdmin && isManageable ? (
                         <select
                           value={m.role}
                           onChange={(e) => changeRole(m.id, e.target.value as AppRole)}
@@ -448,7 +451,7 @@ export function UsersPage() {
                       )}
                     </td>
                     <td className="py-2">
-                      {isOwner && isManageable ? (
+                      {isAdmin && isManageable ? (
                         <div className="space-y-1">
                           {PERMISSION_FIELDS.map((f) => (
                             <label key={f.key} className="flex items-center gap-1.5 text-xs text-gray-600">
@@ -489,7 +492,7 @@ export function UsersPage() {
                     <td className="py-2 text-right">
                       {((canManageUsers && isManageable) || canEditCredentials) && (
                         <div className="flex flex-col items-end gap-2">
-                          {isOwner && isManageable && (
+                          {isAdmin && isManageable && (
                             <button
                               onClick={() => toggleActive(m.id, !m.is_active)}
                               className="rounded-md bg-gray-100 px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-200"

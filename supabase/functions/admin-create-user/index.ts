@@ -5,7 +5,9 @@ const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const VALID_ROLES = ["proprietaire", "gerant", "caissier", "vendeur", "magasinier"];
-// Roles a delegated (non-owner, perm_users) creator is allowed to hand out.
+// Roles a gérant (same rights as the owner, but never another owner) may hand out.
+const MANAGER_ROLES = ["gerant", "caissier", "vendeur", "magasinier"];
+// Roles a delegated (non-admin, perm_users) creator is allowed to hand out.
 const DELEGATE_ROLES = ["gerant", "caissier", "vendeur"];
 
 const corsHeaders = {
@@ -83,8 +85,13 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
 
     const isOwner = membership?.role === "proprietaire";
-    const isDelegate = !isOwner && membership?.perm_users === true;
-    if (!isOwner && !isDelegate) {
+    const isManager = membership?.role === "gerant";
+    const isAdmin = isOwner || isManager;
+    const isDelegate = !isAdmin && membership?.perm_users === true;
+    if (!isAdmin && !isDelegate) {
+      return jsonResponse({ error: "FORBIDDEN" }, 403);
+    }
+    if (isManager && !MANAGER_ROLES.includes(role)) {
       return jsonResponse({ error: "FORBIDDEN" }, 403);
     }
 
@@ -111,12 +118,12 @@ Deno.serve(async (req: Request) => {
       user_id: created.user.id,
       role,
       store_id: store_id ?? null,
-      perm_caisse: isOwner ? permCaisse : false,
-      perm_catalog: isOwner ? permCatalog : false,
-      perm_invoices: isOwner ? permInvoices : false,
-      perm_users: isOwner ? permUsers : false,
-      perm_view_users: isOwner ? permViewUsers : false,
-      perm_view_reports: isOwner ? permViewReports : false,
+      perm_caisse: isAdmin ? permCaisse : false,
+      perm_catalog: isAdmin ? permCatalog : false,
+      perm_invoices: isAdmin ? permInvoices : false,
+      perm_users: isAdmin ? permUsers : false,
+      perm_view_users: isAdmin ? permViewUsers : false,
+      perm_view_reports: isAdmin ? permViewReports : false,
     });
 
     if (membershipError) {

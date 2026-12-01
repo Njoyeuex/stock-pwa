@@ -58,11 +58,11 @@ export default function App() {
                   <Route path="/audit-log" element={<AuditLogPage />} />
                 </Route>
 
-                <Route element={<RequireRole allow={["proprietaire"]} permission={["perm_users", "perm_view_users"]} />}>
+                <Route element={<RequireRole allow={[...AUDIT_ROLES]} permission={["perm_users", "perm_view_users"]} />}>
                   <Route path="/users" element={<UsersPage />} />
                 </Route>
 
-                <Route element={<RequireRole allow={["proprietaire"]} />}>
+                <Route element={<RequireRole allow={[...AUDIT_ROLES]} />}>
                   <Route path="/backups" element={<BackupsPage />} />
                 </Route>
               </Route>

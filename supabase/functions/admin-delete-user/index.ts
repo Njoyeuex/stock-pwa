@@ -58,9 +58,9 @@ Deno.serve(async (req: Request) => {
       .eq("is_active", true)
       .maybeSingle();
 
-    const isOwner = callerMembership?.role === "proprietaire";
-    const isDelegate = !isOwner && callerMembership?.perm_users === true;
-    if (!isOwner && !isDelegate) {
+    const isAdmin = callerMembership?.role === "proprietaire" || callerMembership?.role === "gerant";
+    const isDelegate = !isAdmin && callerMembership?.perm_users === true;
+    if (!isAdmin && !isDelegate) {
       return jsonResponse({ error: "FORBIDDEN" }, 403);
     }
 

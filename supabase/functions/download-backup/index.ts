@@ -75,8 +75,9 @@ Deno.serve(async (req: Request) => {
       .from("memberships")
       .select("org_id")
       .eq("user_id", callerData.user.id)
-      .eq("role", "proprietaire")
+      .in("role", ["proprietaire", "gerant"])
       .eq("is_active", true)
+      .limit(1)
       .maybeSingle();
 
     if (!membership) {

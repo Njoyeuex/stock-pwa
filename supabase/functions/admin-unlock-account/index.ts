@@ -60,13 +60,13 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: "NOT_FOUND" }, 404);
     }
 
-    // Caller must be an active "proprietaire" of at least one org that the target user
-    // also belongs to - i.e. can only unlock accounts they actually manage.
+    // Caller must be an active "proprietaire" or "gerant" of at least one org that the target
+    // user also belongs to - i.e. can only unlock accounts they actually manage.
     const { data: callerOrgs } = await admin
       .from("memberships")
       .select("org_id")
       .eq("user_id", callerData.user.id)
-      .eq("role", "proprietaire")
+      .in("role", ["proprietaire", "gerant"])
       .eq("is_active", true);
 
     const orgIds = (callerOrgs ?? []).map((m) => m.org_id);

@@ -78,10 +78,10 @@ const NAV_ITEMS: NavItem[] = [
     to: "/users",
     label: "Utilisateurs",
     icon: UserCog,
-    allow: ["proprietaire"],
+    allow: ["proprietaire", "gerant"],
     permission: ["perm_users", "perm_view_users"],
   },
-  { to: "/backups", label: "Sauvegardes", icon: DatabaseBackup, allow: ["proprietaire"] },
+  { to: "/backups", label: "Sauvegardes", icon: DatabaseBackup, allow: ["proprietaire", "gerant"] },
 ];
 
 export function Layout() {
