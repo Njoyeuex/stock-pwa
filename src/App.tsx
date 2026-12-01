@@ -39,7 +39,7 @@ export default function App() {
                   <Route path="/customers" element={<CustomersPage />} />
                 </Route>
 
-                <Route element={<RequireRole allow={[...SALES_ROLES]} permission="perm_view_reports" />}>
+                <Route element={<RequireRole allow={[...AUDIT_ROLES]} permission="perm_view_reports" />}>
                   <Route path="/reports" element={<ReportPage />} />
                 </Route>
 

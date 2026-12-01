@@ -97,9 +97,12 @@ export function POSPage() {
     storeName,
     storeCity,
     currentRole,
+    currentPerms,
     profile,
     session: authSession,
   } = useAuth();
+  const canViewReports =
+    currentRole === "proprietaire" || currentRole === "gerant" || currentPerms?.perm_view_reports === true;
 
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [services, setServices] = useState<CatalogService[]>([]);
@@ -814,13 +817,15 @@ export function POSPage() {
             </p>
             <p className="capitalize text-blue-200">{todayLabel}</p>
           </div>
-          <Link
-            to="/reports"
-            className="flex shrink-0 items-center gap-1.5 rounded-md bg-white/15 px-3 py-2 text-sm font-medium hover:bg-white/25"
-          >
-            <FileBarChart size={16} />
-            Rapport
-          </Link>
+          {canViewReports && (
+            <Link
+              to="/reports"
+              className="flex shrink-0 items-center gap-1.5 rounded-md bg-white/15 px-3 py-2 text-sm font-medium hover:bg-white/25"
+            >
+              <FileBarChart size={16} />
+              Rapport
+            </Link>
+          )}
         </div>
       </header>
 

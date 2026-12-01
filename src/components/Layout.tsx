@@ -47,7 +47,8 @@ const NAV_ITEMS: NavItem[] = [
     to: "/reports",
     label: "Rapports",
     icon: FileBarChart,
-    allow: ["proprietaire", "gerant", "caissier", "vendeur"],
+    // Caissier/vendeur only get the reports through the "Voir les rapports" permission.
+    allow: ["proprietaire", "gerant"],
     permission: "perm_view_reports",
   },
   { to: "/stock", label: "Stock", icon: Package, allow: ["proprietaire", "gerant", "magasinier"] },

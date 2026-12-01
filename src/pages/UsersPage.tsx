@@ -177,9 +177,14 @@ export function UsersPage() {
 
   async function changeRole(membershipId: string, role: AppRole) {
     setActionError(null);
-    const { error } = await supabase.from("memberships").update({ role }).eq("id", membershipId);
+    const { data, error } = await supabase.from("memberships").update({ role }).eq("id", membershipId).select("id");
     if (error) {
       setActionError(mapSupabaseError(error));
+      return;
+    }
+    if (!data || data.length === 0) {
+      setActionError("Modification refusée : seul le propriétaire peut changer le rôle d'un utilisateur.");
+      await loadMembers();
       return;
     }
     await loadMembers();
@@ -188,9 +193,15 @@ export function UsersPage() {
   async function togglePermission(membershipId: string, key: keyof MembershipPermissions, value: boolean) {
     setActionError(null);
     const update: Partial<MembershipPermissions> = { [key]: value };
-    const { error } = await supabase.from("memberships").update(update).eq("id", membershipId);
+    // RLS turns a refused update into "0 rows changed" with no error, so check the result.
+    const { data, error } = await supabase.from("memberships").update(update).eq("id", membershipId).select("id");
     if (error) {
       setActionError(mapSupabaseError(error));
+      return;
+    }
+    if (!data || data.length === 0) {
+      setActionError("Modification refusée : seul le propriétaire peut changer les droits d'un utilisateur.");
+      await loadMembers();
       return;
     }
     await loadMembers();
